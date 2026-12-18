@@ -1,0 +1,20 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+.env.*
+!.env.example
+*.log
+runs/
+.scratch/
+.tools/
+clients/windows/packaging/out/
+.DS_Store
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+*.sqlite
+
+# Personal notes and video drafts, not part of the project
+promo/

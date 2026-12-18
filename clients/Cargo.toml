@@ -1,0 +1,52 @@
+# WinDive's Windows app and its shared Rust parts (core, protocol), plus the
+# Rust ports of brain pieces (clients/brain/). Build and test from clients/:
+# `cargo test --locked --workspace`.
+# The Rust brain is rebuilt here one part at a time (clients/brain/).
+#
+# Dependencies are pinned exactly here (`=x.y.z`) and every transitive one is
+# fixed with its checksum in Cargo.lock. Build with `--locked`.
+[workspace]
+resolver = "3"
+members = ["protocol", "core", "windows", "brain/pycompat", "brain/gate", "brain/lines"]
+
+[workspace.package]
+version = "0.3.0"
+edition = "2024"
+rust-version = "1.85"
+license = "MIT"
+publish = false
+
+[workspace.dependencies]
+windive-client-core = { path = "core" }
+windive-protocol = { path = "protocol" }
+windive-gate = { path = "brain/gate" }
+windive-pycompat = { path = "brain/pycompat" }
+windive-lines = { path = "brain/lines" }
+serde = { version = "=1.0.230", features = ["derive"] }
+serde_json = "=1.0.157"
+# Plain ws:// to a loopback brain; no TLS stack until a remote brain is supported.
+tungstenite = { version = "=0.30.0", default-features = false, features = ["handshake"] }
+# The brain's deny patterns: regex for the linear-time parts, fancy-regex for
+# the look-around and possessive groups the Python patterns use (backtracking
+# like Python's re, with a backtrack limit; an exceeded limit denies).
+regex = { version = "=1.13.2", default-features = false, features = ["std", "unicode", "perf"] }
+fancy-regex = { version = "=0.20.2", default-features = false, features = ["std", "unicode", "perf"] }
+# The brain owner token and nonces (the owner proof). Already locked through
+# tungstenite (rand), so it adds no crate.
+getrandom = "=0.4.4"
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true
+
+# The gate parity test (clients/brain/gate/tests/parity.rs) runs the deny
+# patterns about a million times; optimize the regex engines in test builds.
+[profile.dev.package.fancy-regex]
+opt-level = 3
+
+[profile.dev.package.regex-automata]
+opt-level = 3
+
+[profile.dev.package.regex-syntax]
+opt-level = 3
