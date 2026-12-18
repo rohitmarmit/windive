@@ -3,9 +3,9 @@
   signed embeddable CPython with the brain and its pinned dependencies). WiX
   Toolset 5 and its UI extension, built by build-msi.ps1, which stages the
   files and passes the three variables below.
-  Per-machine install into Program Files; bin\ goes on PATH. A Start menu
-  entry "WinDive" runs windive.cmd, which starts the brain and asks for
-  tasks. The installer shows the license, progress, and a last page that says
+  Per-machine install into Program Files; bin\ goes on PATH. The Start menu
+  entry "WinDive" opens the tray app (bin\windive-tray.exe); "WinDive
+  (terminal)" runs windive.cmd, which starts the brain and asks for tasks. The installer shows the license, progress, and a last page that says
   where WinDive went and how to start it. Apps and features lists it.
 
   Built on the public msi job, which also installs it, checks the Start menu
@@ -50,7 +50,12 @@
       <Component Id="StartMenuEntry" Guid="3F6C1B7A-9D2E-4E51-A8C4-6B0F2D9E7C13">
         <Shortcut Id="WinDiveStart"
                   Name="WinDive"
-                  Description="Start the WinDive brain and give it tasks"
+                  Description="Talk to your PC, and it does the work"
+                  Target="[INSTALLFOLDER]bin\windive-tray.exe"
+                  WorkingDirectory="INSTALLFOLDER" />
+        <Shortcut Id="WinDiveTerminal"
+                  Name="WinDive (terminal)"
+                  Description="Start the WinDive brain in a terminal and give it tasks"
                   Target="[INSTALLFOLDER]windive.cmd"
                   WorkingDirectory="INSTALLFOLDER" />
         <RegistryValue Root="HKCU" Key="Software\WinDive" Name="StartMenuEntry" Type="integer" Value="1" KeyPath="yes" />

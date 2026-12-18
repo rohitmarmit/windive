@@ -1105,8 +1105,8 @@ struct Request {
     app: Option<String>,
     /// No request of its own: an agent drives through the brain's MCP server.
     agent: bool,
-    /// Hands-free: the microphone stays open until Stop; requests start
-    /// with "WinDive", and replies are spoken.
+    /// Hands-free: the microphone stays open until Stop; everything said
+    /// is a request, and replies are spoken.
     hands_free: bool,
     /// Hands-free requests go to the person's Claude Code.
     claude: bool,
@@ -1120,8 +1120,8 @@ struct Request {
 }
 
 /// Shown when hands-free listening starts.
-const HANDS_FREE_ON: &str = "🎙 Hands-free: say \"WinDive\" once, then talk normally; pauses are fine. After 30 s \
-     of quiet, or \"thanks\", say \"WinDive\" again. \"Stop\" stops a task. Stop or Esc twice turns listening off.";
+const HANDS_FREE_ON: &str = "🎙 Hands-free: just say what to do; pauses are fine. \"Stop\" stops a task. \
+     Stop or Esc twice turns listening off.";
 
 /// Shown while an agent may drive.
 const AGENT_WAITING: &str = "🤖 Waiting for your agent. In Claude Code, ask it to use WinDive (windive_observe, \

@@ -524,7 +524,9 @@ def test_windows_navigation_keys_skip_the_decider(monkeypatch, line):
     assert v.action == "allow" and risk_calls(d) == 0
 
 
-@pytest.mark.parametrize("line", ["press alt+f4", "press enter", "press space", "press ctrl+w", "press win+r", "press delete"])
+@pytest.mark.parametrize(
+    "line", ["press alt+f4", "press enter", "press space", "press ctrl+w", "press win+r", "press delete"]
+)
 def test_keys_that_act_are_still_checked(monkeypatch, line):
     # A risk check, or a rule that asks (closing, the Run box) before it.
     d = FakeDecider({"risk": 0})

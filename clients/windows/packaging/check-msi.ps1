@@ -7,7 +7,7 @@
   installs the MSI silently and checks:
   - Apps and features lists WinDive (an uninstall entry named WinDive, with
     its version and the uninstall command);
-  - the Start menu entry "WinDive" points at windive.cmd in the install folder;
+  - the Start menu entry "WinDive" points at bin\windive-tray.exe in the install folder;
   - the installed files are there, and the installed brain imports, with the
     parts of pywin32 that mcp uses;
   - bin\ is on the machine PATH, and windive-brain.cmd and windive-windows.exe
@@ -65,7 +65,7 @@ if ($Entry.Publisher -ne "WinDive") { throw "Apps and features: publisher '$($En
 if (-not ($Entry.UninstallString -match "MsiExec\.exe")) { throw "Apps and features: no uninstall command ($($Entry.UninstallString))" }
 Write-Host "Apps and features: $($Entry.DisplayName) $($Entry.DisplayVersion)"
 
-foreach ($f in @("windive.cmd", "windive-brain.cmd", "bin\windive-brain.cmd", "bin\windive-windows.exe", "brain\python\python.exe", "LICENSE.txt")) {
+foreach ($f in @("windive.cmd", "windive-brain.cmd", "bin\windive-brain.cmd", "bin\windive-windows.exe", "bin\windive-tray.exe", "brain\python\python.exe", "LICENSE.txt")) {
   if (-not (Test-Path -LiteralPath (Join-Path $InstallDir $f))) { throw "missing after install: $f" }
 }
 
@@ -107,12 +107,12 @@ if ($Launcher -match "[^\r]`n") { throw "windive.cmd was installed with LF-only 
 
 if (-not (Test-Path -LiteralPath $Shortcut)) { throw "no Start menu entry at $Shortcut" }
 $Link = (New-Object -ComObject WScript.Shell).CreateShortcut($Shortcut)
-$Want = Join-Path $InstallDir "windive.cmd"
+$Want = Join-Path $InstallDir "bin\windive-tray.exe"
 if ($Link.TargetPath -ne $Want) { throw "the Start menu entry points at '$($Link.TargetPath)', expected '$Want'" }
 Write-Host "Start menu: WinDive -> $($Link.TargetPath)"
 
 $Python = Join-Path $InstallDir "brain\python\python.exe"
-& $Python -I -B -c "import windive.cli, pywintypes, win32api, win32con, win32job, mcp.os.win32.utilities; print('installed brain imports')"
+& $Python -I -B -c "import windive.cli, pywintypes, win32api, win32con, win32job, mcp.os.win32.utilities, onnxruntime, onnx_asr, numpy; print('installed brain imports')"
 if ($LASTEXITCODE -ne 0) { throw "the installed brain does not import" }
 
 Write-Host "uninstall"

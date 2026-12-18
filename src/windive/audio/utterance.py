@@ -142,8 +142,8 @@ def is_stop(text: str) -> bool:
     return len(parts) in (2, 3) and len(set(parts)) == 1 and parts[0] in _STOP_WORDS
 
 
-# Hands-free listening hears the whole room: only speech that starts with the
-# wake word is a request. Speech-to-text writes the name many ways (checked
+# Hands-free acts on everything it hears; saying the name first is optional
+# and it is dropped from the request. Speech-to-text writes the name many ways (checked
 # with Parakeet and Whisper): "Windive", "Wind dive", "Windiv", "Win dive".
 # "Window" is left out: it starts everyday speech.
 _WAKE = re.compile(
@@ -192,9 +192,8 @@ def answer(text: str) -> bool | None:
 
 
 def addressed(text: str) -> str | None:
-    """Hands-free: the request after the wake word ("WinDive, open the
-    settings" -> "open the settings"), or None when the speech does not start
-    with it (someone talking nearby, the TV). The wake word alone is "" (it
-    was called, but asked nothing)."""
+    """The request after the name ("WinDive, open the settings" -> "open the
+    settings"), or None when the speech does not start with it. The name
+    alone is "" (it was called, but asked nothing)."""
     m = _WAKE.match(clean_transcript(text))
     return None if m is None else m.string[m.end() :].strip()

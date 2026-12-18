@@ -54,10 +54,6 @@ ACTION_TIMES_KEPT = 200
 # so the quiet time spans two of those gaps: an app still working through
 # typed keys never looks settled between two of its frames.
 ACT_QUIET_S = 0.5
-# Hands-free conversation: once called by name, WinDive listens without the
-# wake word while it works and for this long after it last heard, acted or
-# spoke. "Thanks" / "that's all" ends it sooner.
-CONVERSATION_S = 30.0
 # A sentence this soon after the last one, while that request still runs,
 # continues it (a pause mid-thought): the task restarts with both.
 JOIN_S = 6.0
@@ -345,7 +341,6 @@ class Session:
         self.question: str | None = None
         # Hands-free conversation (CONVERSATION_S): when WinDive last heard,
         # acted or spoke; None: it waits for its name.
-        self.engaged_at: float | None = None
         # The last spoken request and when (JOIN_S).
         self.last_request: tuple[str, float] | None = None
         # True when this session presented the owner token of the app that
@@ -411,15 +406,7 @@ class Session:
 
             self.telemetry = Telemetry(cfg.runs_dir, self.clock, session_id=self.id)
 
-    def engaged(self) -> bool:
-        """Hands-free: in a conversation, so speech needs no wake word."""
-        return self.engaged_at is not None and (
-            self.turn_busy() or self.question is not None or self.clock.now() - self.engaged_at < CONVERSATION_S
-        )
-
     async def emit(self, kind, **data):
-        if kind in ("computer.commands", "say", "confirm.request", "task.updated") and self.engaged():
-            self.engaged_at = self.clock.now()  # still working or talking: the conversation goes on
         if self.ws is not None:
             await self.ws.send(
                 json.dumps(
@@ -708,29 +695,18 @@ class Session:
                 await self.emit("input.heard", text=text, answer=said)
                 return
             if hands_free and not is_stop(text):
-                # An open microphone hears the room: only speech addressed to
-                # WinDive is a request, or anything said while in a
-                # conversation with it. A bare "stop" still stops.
+                # Hands-free acts on everything said while it is on (the
+                # client mutes the microphone while WinDive speaks). Saying
+                # "WinDive" first is optional: the name is dropped. A bare
+                # "thanks" or "that's all" starts nothing; "stop" still stops.
                 request = addressed(text)
-                engaged = self.engaged()
-                if request is None and engaged:
+                if request is None:
                     request = text
-                if request and engaged and ends_conversation(request):
-                    self.engaged_at = None
-                    await self.emit("say", text="Okay. Say WinDive when you need me.")
+                if ends_conversation(request):
+                    await self.emit("say", text="You're welcome.")
                     return
-                if request is not None:
-                    self.engaged_at = self.clock.now()  # called by name: a conversation starts
                 if not request:
-                    await self.emit(
-                        "error",
-                        code="audio_not_addressed",
-                        # What it heard goes back to this client only, so a
-                        # misheard wake word can be seen and said again.
-                        message=f'Not for WinDive: "{text if len(text) <= 60 else text[:60] + "..."}"'
-                        if request is None
-                        else "Yes? Say what to do after WinDive",
-                    )
+                    await self.emit("error", code="audio_not_addressed", message="Yes? Say what to do")
                     return
                 now = self.clock.now()
                 if (

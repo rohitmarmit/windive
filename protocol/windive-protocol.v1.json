@@ -129,7 +129,7 @@
     },
     "AudioEnd": {
       "x-events": ["input.audio.end"], "x-direction": "client-to-brain",
-      "description": "The recording is complete. hands_free: it came from an always-open microphone, so the brain acts only on speech that starts with the wake word (WinDive); a bare stop still stops. agent: the client hands each such request to its own agent (Claude Code), so the brain sends input.heard instead of starting a task. discard: the audio sent since the last end was not speech (a cough, a click); it is dropped unheard.",
+      "description": "The recording is complete. hands_free: it came from an always-open microphone, so the brain acts on everything said (saying WinDive first is optional and dropped); a bare stop stops and a bare thanks starts nothing. agent: the client hands each such request to its own agent (Claude Code), so the brain sends input.heard instead of starting a task. discard: the audio sent since the last end was not speech (a cough, a click); it is dropped unheard.",
       "type": "object", "additionalProperties": false,
       "properties": {"hands_free": {"type": "boolean"}, "agent": {"type": "boolean"}, "discard": {"type": "boolean"}},
       "examples": [{}, {"hands_free": true}, {"hands_free": true, "agent": true}, {"discard": true}]

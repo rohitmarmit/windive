@@ -92,6 +92,8 @@ local-stt = [
   "mpmath==1.3.0; python_version >= '3.12' and python_version < '3.14'",
   "coloredlogs==15.0.1; python_version >= '3.12' and python_version < '3.14'",
   "humanfriendly==10.1; python_version >= '3.12' and python_version < '3.14'",
+  # humanfriendly's Windows-only dependency.
+  "pyreadline3==3.5.7; sys_platform == 'win32' and python_version >= '3.12' and python_version < '3.14'",
   "packaging==26.4; python_version >= '3.12' and python_version < '3.14'",
 ]
 # coverage: the CI gate's coverage floor (make ci-python); no dependencies of its own.

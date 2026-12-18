@@ -128,13 +128,15 @@ def dmg():
         sys.path.remove(str(ROOT / "scripts"))
 
 
-def test_the_windows_lock_matches_the_pins_with_pywin32_and_without_mac_packages(dmg):
+def test_the_windows_lock_matches_the_pins_with_pywin32_and_on_device_speech(dmg):
     minor = ".".join(default("PythonVersion").split(".")[:2])
     assert dmg.WINDOWS_PY_MINOR == minor
     pins = dmg.check_target_lock("windows")  # raises on any difference
     lock = dmg.parse_lock(dmg.WINDOWS_LOCK.read_text())
     assert set(lock) == set(pins) and lock["pywin32"][0] == "312" and "setuptools" in lock
-    assert not any(n.startswith("pyobjc") for n in lock) and "onnxruntime" not in lock
+    assert not any(n.startswith("pyobjc") for n in lock)
+    # On-device speech to text (Parakeet, Whisper) ships in the MSI's brain.
+    assert {"onnxruntime", "onnx-asr", "numpy", "pyreadline3"} <= set(lock)
     # The macOS lock is unchanged: pywin32 only applies on win32.
     assert "pywin32" not in dmg.parse_lock(dmg.LOCK.read_text())
     dmg.check_target_lock("macos")

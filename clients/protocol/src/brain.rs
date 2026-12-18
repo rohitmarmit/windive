@@ -95,8 +95,8 @@ pub struct InputTextAppend {
 pub struct Empty {}
 
 /// `input.audio.end`: the recording is complete. `hands_free`: it came from
-/// an always-open microphone; only speech that starts with the wake word is
-/// a request.
+/// an always-open microphone; the brain acts on it (saying "WinDive" first
+/// is optional).
 #[derive(Serialize, Deserialize, Debug, Clone, PartialEq, Default)]
 #[serde(deny_unknown_fields)]
 pub struct AudioEnd {

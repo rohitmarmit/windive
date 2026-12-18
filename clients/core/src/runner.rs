@@ -207,7 +207,7 @@ pub struct RunHooks {
     pub ink: Option<(crate::session::InkShower, std::sync::Arc<std::sync::atomic::AtomicBool>)>,
     /// Hands-free: an open microphone, read until `agent` says stop, Esc
     /// twice or Stop. Each utterance it hears goes to the brain, which acts
-    /// on those that start with the wake word. No request of its own.
+    /// on it (saying "WinDive" first is optional). No request of its own.
     pub listen: Option<Listen>,
 }
 

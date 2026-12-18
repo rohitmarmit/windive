@@ -426,8 +426,8 @@ impl<T: Transport> Client<T> {
     }
 
     /// Hands-free: one utterance from the open microphone is complete. The
-    /// brain acts on it only when it starts with the wake word (a bare
-    /// "stop" still stops), so the room's other talk is never a request.
+    /// brain acts on it ("WinDive" first is optional and dropped; a bare
+    /// "stop" stops, a bare "thanks" starts nothing).
     /// `agent`: the request goes to the client's own agent (Claude Code), so
     /// the brain sends it back as `input.heard` instead of starting a task.
     /// Hands-free: what was streamed of this utterance was a cough or a

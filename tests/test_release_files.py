@@ -45,9 +45,7 @@ def test_one_installer_is_enough(tmp_path):
     assert release_files.problems(make(tmp_path / "dist", ["WinDive-macOS.dmg"])) == []
 
 
-@pytest.mark.parametrize(
-    "extra", ["windive-logo-light.png", "windive-hook-talk-small.gif", "build.log", "WinDive.dmg"]
-)
+@pytest.mark.parametrize("extra", ["windive-logo-light.png", "windive-hook-talk-small.gif", "build.log", "WinDive.dmg"])
 def test_any_other_file_fails(tmp_path, extra):
     dist = make(tmp_path / "dist", RELEASE + [extra])
     assert f"not a release file: {extra}" in release_files.problems(dist)

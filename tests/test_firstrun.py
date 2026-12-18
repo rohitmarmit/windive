@@ -243,9 +243,7 @@ def test_watching_for_the_app_never_blocks_loading_numpy():
         "import time; from windive.cli import exit_with_app; exit_with_app(); time.sleep(0.5); "
         "import numpy; print('imported', flush=True)"
     )
-    p = subprocess.Popen(
-        [sys.executable, "-c", code], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True
-    )
+    p = subprocess.Popen([sys.executable, "-c", code], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
     try:
         line = []
         reader = threading.Thread(target=lambda: line.append(p.stdout.readline()), daemon=True)

@@ -3,7 +3,7 @@
   Build the WinDive MSI for Windows x64: the client and the bundled brain.
 
 .DESCRIPTION
-  1. cargo build --locked --release of windive-windows.
+  1. cargo build --locked --release of windive-tray (the app) and windive-windows (the CLI).
   2. The python.org Windows embeddable Python (pinned version and SHA-256
      below). Its python.exe, DLLs and .pyd files are signed by the Python
      Software Foundation, so Windows Smart App Control (signed or reputable
@@ -11,7 +11,7 @@
      python-build-standalone _asyncio.pyd and _overlapped.pyd were blocked).
      The build fails unless each one is validly signed by its exact expected
      signer (the PSF, or Microsoft for the two Visual C++ runtime DLLs).
-  3. The brain's dependencies from the hash lock scripts\brain-lock-windows.txt
+  3. The brain's dependencies, on-device speech included, from the hash lock scripts\brain-lock-windows.txt
      (--require-hashes --no-deps, wheels only, PyPI only, no pip config), then
      the brain built offline from this checkout, by a host Python of the same
      minor version (the embeddable one has no pip).
@@ -59,14 +59,17 @@ $CargoHome = if ($env:CARGO_HOME) { $env:CARGO_HOME } else { Join-Path $HOME ".c
 $PreviousRustFlags = $env:RUSTFLAGS
 try {
   $env:RUSTFLAGS = "-C target-feature=+crt-static --remap-path-prefix=$Root=windive --remap-path-prefix=$CargoHome=cargo"
-  cargo build --locked --release --manifest-path (Join-Path $Root "clients\Cargo.toml") -p windive-windows --bin windive-windows
+  cargo build --locked --release --manifest-path (Join-Path $Root "clients\Cargo.toml") -p windive-windows --bin windive-windows --bin windive-tray
   if ($LASTEXITCODE -ne 0) { throw "cargo build failed" }
 } finally {
   $env:RUSTFLAGS = $PreviousRustFlags
 }
-Copy-Item -LiteralPath (Join-Path $Root "clients\target\release\windive-windows.exe") -Destination (Join-Path $Stage "bin")
-& $HostPython -I (Join-Path $Root "scripts\ci\check_msi.py") imports (Join-Path $Stage "bin\windive-windows.exe")
-if ($LASTEXITCODE -ne 0) { throw "the client needs a Visual C++ runtime DLL (see above)" }
+# The tray app (the WinDive window, the Start menu entry) and the command-line client.
+foreach ($Exe in @("windive-tray.exe", "windive-windows.exe")) {
+  Copy-Item -LiteralPath (Join-Path $Root "clients\target\release\$Exe") -Destination (Join-Path $Stage "bin")
+  & $HostPython -I (Join-Path $Root "scripts\ci\check_msi.py") imports (Join-Path $Stage "bin\$Exe")
+  if ($LASTEXITCODE -ne 0) { throw "$Exe needs a Visual C++ runtime DLL (see above)" }
+}
 
 Write-Host "2/4 python.org embeddable Python $PythonVersion, checked and signed"
 $PythonUrl = "https://www.python.org/ftp/python/$PythonVersion/python-$PythonVersion-embed-amd64.zip"
@@ -233,6 +236,9 @@ if ($LASTEXITCODE -ne 0) { throw "the bundled brain does not import" }
 # What mcp needs of the pruned pywin32 (Job Objects for stdio child processes).
 & $Python -I -B -c "import pywintypes, win32api, win32con, win32job, mcp.os.win32.utilities; print('pywin32 ok')"
 if ($LASTEXITCODE -ne 0) { throw "pywin32 as pruned does not import" }
+# On-device speech to text (Parakeet, Whisper): the local-stt extra.
+& $Python -I -B -c "import onnxruntime, onnx_asr, numpy; print('speech ok')"
+if ($LASTEXITCODE -ne 0) { throw "the on-device speech packages do not import" }
 # The launchers: windive.cmd (the Start menu entry) starts the brain through
 # windive-brain.cmd and asks for tasks; bin\windive-brain.cmd runs that one
 # from PATH, which holds only bin\ (public #1105). cmd.exe runs them, so no

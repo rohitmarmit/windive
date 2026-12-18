@@ -44,14 +44,16 @@ def test_the_package_keeps_its_identity():
     assert pkg.find(f"{W}MajorUpgrade") is not None
 
 
-def test_a_start_menu_entry_runs_the_launcher():
+def test_the_start_menu_opens_the_app_and_keeps_the_terminal_launcher():
     pkg = wxs().find(f"{W}Package")
     menu = [d for d in pkg.findall(f"{W}StandardDirectory") if d.get("Id") == "ProgramMenuFolder"]
     assert len(menu) == 1
     (comp,) = menu[0].findall(f"{W}Component")
-    (link,) = comp.findall(f"{W}Shortcut")
-    assert link.get("Name") == "WinDive" and link.get("Target") == "[INSTALLFOLDER]windive.cmd"
-    assert link.get("WorkingDirectory") == "INSTALLFOLDER"
+    links = {link.get("Name"): link for link in comp.findall(f"{W}Shortcut")}
+    assert set(links) == {"WinDive", "WinDive (terminal)"}
+    assert links["WinDive"].get("Target") == "[INSTALLFOLDER]bin\\windive-tray.exe"
+    assert links["WinDive (terminal)"].get("Target") == "[INSTALLFOLDER]windive.cmd"
+    assert all(link.get("WorkingDirectory") == "INSTALLFOLDER" for link in links.values())
     key = comp.find(f"{W}RegistryValue")
     assert key.get("KeyPath") == "yes" and key.get("Root") == "HKCU"  # ICE43
     feature = pkg.find(f"{W}Feature")
@@ -154,10 +156,14 @@ def test_the_build_pins_the_ui_extension_and_passes_the_license():
     assert "{\\rtf1\\ansi" in SCRIPT and ".Replace('{', '\\{').Replace('}', '\\}')" in SCRIPT
 
 
-def test_no_new_program_ships_for_the_start_menu():
-    # The only program the build copies in is the client; cmd.exe runs the launchers.
-    copied = re.findall(r"Copy-Item -LiteralPath \(Join-Path [^)]*\"([^\"]+\.exe)\"\)", SCRIPT)
-    assert copied == ["clients\\target\\release\\windive-windows.exe"]
+def test_the_build_ships_the_tray_app_and_the_cli_and_nothing_else():
+    # The programs the build copies in: the tray app and the client; cmd.exe runs the launchers.
+    assert 'foreach ($Exe in @("windive-tray.exe", "windive-windows.exe"))' in SCRIPT
+    copied = re.findall(
+        r"Copy-Item -LiteralPath \(Join-Path [^)]*\"([^\"]+)\"\) -Destination \(Join-Path \$Stage \"bin\"\)", SCRIPT
+    )
+    assert copied == ["clients\\target\\release\\$Exe"]
+    assert "--bin windive-windows --bin windive-tray" in SCRIPT
     assert 'foreach ($Launcher in @("windive.cmd", "windive-brain.cmd", "bin\\windive-brain.cmd"))' in SCRIPT
     assert '($Text -replace "`r?`n", "`r`n")' in SCRIPT, "launchers are written with CRLF"
 

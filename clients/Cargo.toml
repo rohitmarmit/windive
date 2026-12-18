@@ -19,7 +19,6 @@ publish = false
 [workspace.dependencies]
 windive-client-core = { path = "core" }
 windive-protocol = { path = "protocol" }
-windive-gate = { path = "brain/gate" }
 windive-pycompat = { path = "brain/pycompat" }
 windive-lines = { path = "brain/lines" }
 serde = { version = "=1.0.230", features = ["derive"] }

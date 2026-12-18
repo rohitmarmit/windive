@@ -43,29 +43,31 @@ def test_only_speech_that_starts_with_the_wake_word_is_a_request(heard, asked):
     assert addressed(heard) == asked
 
 
-def test_hands_free_speech_starts_a_task_only_when_addressed(monkeypatch):
+def test_hands_free_acts_on_any_speech_and_the_name_is_optional(monkeypatch):
     heard = iter(["search for cats", "WinDive", "WinDive, search"])
 
     async def transcribe(self, pcm):
         return next(heard)
 
     monkeypatch.setattr(Session, "transcribe", transcribe)
+    # Each sentence is its own request (not joined to a running one).
+    monkeypatch.setattr(Session, "turn_busy", lambda self: False)
 
     async def run():
         async with client() as (ws, s):
-            # The room's talk is shown back to this client, never planned.
+            # No wake word needed: what it hears is the request.
             await ws.send(SPEECH)
             await send(ws, "input.audio.end", hands_free=True)
-            e = await until(ws, "error", code="audio_not_addressed")
-            assert e["message"] == 'Not for WinDive: "search for cats"'
+            await until_next(ws, "task.updated", title="search for cats")
+            # The name alone asks nothing.
             await ws.send(SPEECH)
             await send(ws, "input.audio.end", hands_free=True)
-            e = await until(ws, "error", code="audio_not_addressed")
+            e = await until_next(ws, "error", code="audio_not_addressed")
             assert e["message"].startswith("Yes?")
-            assert not s.tasks.list()
+            # Said first, the name is dropped from the request.
             await ws.send(SPEECH)
             await send(ws, "input.audio.end", hands_free=True)
-            await until(ws, "task.updated", title="search")
+            await until_next(ws, "task.updated", title="search")
 
     asyncio.run(run())
 
@@ -132,8 +134,15 @@ def test_hands_free_does_not_stop_for_a_key_press_on_an_unknown_focus_but_risk_s
 
 @pytest.mark.parametrize(
     "heard, said",
-    [("Yes.", True), ("WinDive, go ahead", True), ("allow it please", True), ("No!", False), ("Don't.", False),
-     ("yes I think so", None), ("open notepad", None)],
+    [
+        ("Yes.", True),
+        ("WinDive, go ahead", True),
+        ("allow it please", True),
+        ("No!", False),
+        ("Don't.", False),
+        ("yes I think so", None),
+        ("open notepad", None),
+    ],
 )
 def test_a_spoken_yes_or_no_is_an_answer(heard, said):
     from windive.audio.utterance import answer
@@ -162,11 +171,11 @@ def test_a_question_waiting_is_answered_out_loud_without_the_wake_word(monkeypat
             e = await until(ws, "input.heard")
             assert e["answer"] is True
             assert s.hands_free
-            # With no question waiting, "search" without the wake word is room talk.
+            # With no question waiting, "search" is a request.
             s.question = None
             await ws.send(SPEECH)
             await send(ws, "input.audio.end", hands_free=True)
-            await until(ws, "error", code="audio_not_addressed")
+            await until(ws, "task.updated", title="search")
 
     asyncio.run(run())
 
@@ -197,8 +206,8 @@ def test_a_new_spoken_request_replaces_the_running_task(monkeypatch):
     asyncio.run(run())
 
 
-def test_once_called_by_name_the_conversation_needs_no_wake_word_until_it_ends(monkeypatch):
-    heard = iter(["WinDive, search", "search news", "thanks", "search more", "WinDive search", "search late"])
+def test_a_bare_thanks_starts_nothing_and_listening_goes_on(monkeypatch):
+    heard = iter(["WinDive, search", "search news", "thanks", "search more"])
 
     async def transcribe(self, pcm):
         return next(heard)
@@ -214,18 +223,13 @@ def test_once_called_by_name_the_conversation_needs_no_wake_word_until_it_ends(m
         async with client() as (ws, s):
             await say(ws)
             await until_next(ws, "task.updated", title="search")
-            await say(ws)  # no wake word: the conversation goes on
+            await say(ws)
             await until_next(ws, "task.updated", title="search news")
-            await say(ws)
+            await say(ws)  # "thanks": no task
             e = await until_next(ws, "say")
-            assert "Say WinDive" in e["text"]
-            await say(ws)  # the conversation ended: room talk again
-            await until_next(ws, "error", code="audio_not_addressed")
-            await say(ws)
-            await until_next(ws, "task.updated", title="search")
-            s.engaged_at -= 31  # 30 s of quiet
-            await say(ws)
-            await until_next(ws, "error", code="audio_not_addressed")
+            assert e["text"] == "You're welcome."
+            await say(ws)  # still listening, no wake word needed
+            await until_next(ws, "task.updated", title="search more")
 
     asyncio.run(run())
 
@@ -260,8 +264,16 @@ def test_a_sentence_after_a_short_pause_continues_the_running_request(monkeypatc
     asyncio.run(run())
 
 
-@pytest.mark.parametrize("said, done", [("Thanks!", True), ("that's all for now", True), ("Okay, bye.", True),
-                                        ("thanks, now open mail", False), ("open thanks.txt", False)])
+@pytest.mark.parametrize(
+    "said, done",
+    [
+        ("Thanks!", True),
+        ("that's all for now", True),
+        ("Okay, bye.", True),
+        ("thanks, now open mail", False),
+        ("open thanks.txt", False),
+    ],
+)
 def test_thanks_or_thats_all_ends_the_conversation(said, done):
     from windive.audio.utterance import ends_conversation
 

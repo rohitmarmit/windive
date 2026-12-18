@@ -56,11 +56,18 @@ Some steps (closing a window, sending, deleting) wait for the user's permission:
 
 If a tool fails, fix it or tell the user in a few words. If the user corrects you, follow the correction. Spelled letters ("J E V") mean that exact word."""
 
+
 def identity(backend: str) -> str:
     """Which model this is, so it never guesses ("I am Opus") when asked."""
     vendor = backend.split(":", 1)[0]
-    maker = {"gemini-live": "Google", "gemini": "Google", "gemini-duplex": "Google", "openai-realtime": "OpenAI",
-             "realtime": "OpenAI", "qwen": "Alibaba"}.get(vendor, "")
+    maker = {
+        "gemini-live": "Google",
+        "gemini": "Google",
+        "gemini-duplex": "Google",
+        "openai-realtime": "OpenAI",
+        "realtime": "OpenAI",
+        "qwen": "Alibaba",
+    }.get(vendor, "")
     by = f" by {maker}" if maker else ""
     return (
         f"\n\nYou run on {backend}{by}, a live model in the cloud, inside WinDive. If asked which model or AI you "

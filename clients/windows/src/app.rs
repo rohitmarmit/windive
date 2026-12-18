@@ -671,7 +671,7 @@ mod tests {
         );
         assert_eq!(spoken_reply("heard: open the settings").as_deref(), Some("Okay."));
         assert_eq!(
-            spoken_reply("log: brain error audio_not_addressed: Yes? Say what to do after WinDive").as_deref(),
+            spoken_reply("log: brain error audio_not_addressed: Yes? Say what to do").as_deref(),
             Some("Yes?")
         );
         assert_eq!(

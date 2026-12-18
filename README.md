@@ -12,7 +12,7 @@
 
 WinDive is a free, open-source assistant that can use your computer for you. You tell it what you want, by typing or by speaking, for example:
 
-> "WinDive, open Calculator and work out 18 percent of 2,450."
+> "Open Calculator and work out 18 percent of 2,450."
 
 WinDive looks at your screen, decides what to click and type, shows you where it is about to act, and then does it, one step at a time. It asks you first before anything risky, and it stops the moment you touch the mouse.
 
@@ -21,7 +21,7 @@ WinDive looks at your screen, decides what to click and type, shows you where it
 ## Contents
 
 1. [What you need](#1-what-you-need)
-2. [Install WinDive (one time)](#2-install-windive-one-time)
+2. [Install WinDive](#2-install-windive)
 3. [Start WinDive](#3-start-windive)
 4. [Set it up the first time](#4-set-it-up-the-first-time)
 5. [Ask WinDive to do something](#5-ask-windive-to-do-something)
@@ -40,7 +40,7 @@ WinDive looks at your screen, decides what to click and type, shows you where it
 ## 1. What you need
 
 - A PC with **Windows 10 or Windows 11** (64-bit).
-- About **5 GB of free disk space** (the build tools, plus about 700 MB for the speech model).
+- About **2 GB of free disk space** (WinDive, plus about 700 MB for the on-device speech model).
 - A **microphone** if you want to talk to it. Typing works without one.
 - **One "brain"** (the AI that decides what to do). Pick any one; you can change it later:
   - **Claude Code**, if you have a Claude subscription. No API key needed.
@@ -49,69 +49,25 @@ WinDive looks at your screen, decides what to click and type, shows you where it
   - **A free model on your own PC** with [Ollama](https://ollama.com) or [LM Studio](https://lmstudio.ai). Nothing leaves your PC, but it needs a fairly powerful computer.
   - Or just try **Demo**, which needs nothing and shows how WinDive works.
 
-There is no ready-made installer to download yet, so for now you build WinDive yourself. It takes about 20 minutes, mostly waiting for downloads, and you only do it once. Follow the steps exactly and you'll be fine.
+## 2. Install WinDive
 
-## 2. Install WinDive (one time)
+1. Download the installer: **[WinDive-windows-x64.msi](https://github.com/rohitmarmit/windive/releases/latest/download/WinDive-windows-x64.msi)** (from the [Releases page](https://github.com/rohitmarmit/windive/releases/latest)).
+2. Double-click the downloaded file.
+3. **If Windows shows "Windows protected your PC"**: click **More info**, then **Run anyway**. Windows shows this for new apps that aren't code-signed yet; WinDive is open source, so you can check exactly what it does.
+4. Accept the license, click **Install**, and click **Yes** when Windows asks for permission.
+5. Click **Finish**.
 
-### Step 1: Install the tools WinDive is built with
-
-Install these four free programs, in this order. Keep the default options unless the step says otherwise.
-
-1. **Git**: download it from [git-scm.com/download/win](https://git-scm.com/download/win) and install it.
-2. **Python 3.12**: download it from [python.org/downloads/windows](https://www.python.org/downloads/windows/). On the first installer screen, tick **"Add python.exe to PATH"**, then click **Install Now**.
-3. **Visual Studio Build Tools**: download them from [visualstudio.microsoft.com/visual-cpp-build-tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/). In the installer, tick **"Desktop development with C++"**, then click **Install**. This one is large; let it finish.
-4. **Rust**: download `rustup-init.exe` from [rustup.rs](https://rustup.rs), run it, and press **Enter** to accept the default install.
-
-After installing all four, **restart your PC** so Windows picks them up.
-
-### Step 2: Download WinDive and build it
-
-1. Open **PowerShell**: press the **Windows key**, type `PowerShell`, and press **Enter**.
-2. Copy and paste these commands one block at a time, pressing **Enter** after each one.
-
-Download WinDive into `C:\windive`. A short folder path avoids a known Windows build problem with long paths.
-
-```powershell
-git clone https://github.com/rohitmarmit/windive C:\windive
-cd C:\windive
-```
-
-Install WinDive's brain (its Python part). This downloads a few hundred MB:
-
-```powershell
-py -3.12 -m venv .venv
-.venv\Scripts\python.exe -m pip install -e ".[voice,local-stt]"
-```
-
-Build the WinDive app. The first build takes 5–10 minutes:
-
-```powershell
-cargo build --release --locked --manifest-path clients\Cargo.toml -p windive-windows --bins
-```
-
-Tell WinDive where its brain is. You only do this once:
-
-```powershell
-setx WINDIVE_PYTHON "C:\windive\.venv\Scripts\python.exe"
-```
-
-WinDive is installed. Close PowerShell.
-
-### Step 3: Make it easy to open (optional)
-
-1. Open File Explorer and go to `C:\windive\clients\target\release`.
-2. Right-click **windive-tray.exe** and choose **Show more options**, then **Send to**, then **Desktop (create shortcut)**.
-
-To start WinDive whenever you sign in to Windows, press **Windows key + R**, type `shell:startup`, press **Enter**, and copy that shortcut into the folder that opens.
+That's it. Everything WinDive needs, its own private copy of Python included, is inside the installer. You don't need to install anything else.
 
 ## 3. Start WinDive
 
-Double-click **windive-tray.exe** (or your shortcut).
+Press the **Windows key**, type **WinDive**, and press **Enter**.
 
 WinDive opens its window, and a WinDive icon appears in the **system tray**, the small icons next to the clock. If you close the window, WinDive keeps running there.
 
 - **Open the window again:** click the tray icon, or press **Ctrl + Shift + Space** from anywhere.
 - **Tray menu:** right-click the tray icon for **Settings…**, **Restart brain** and **Quit WinDive**.
+- **Start WinDive when you sign in (optional):** press **Windows key + R**, type `shell:startup`, and press **Enter**. Then drag **WinDive** from the Start menu into the folder that opens.
 
 ## 4. Set it up the first time
 
@@ -157,10 +113,12 @@ Hold **Ctrl + Space** in any app, say what you want, and let go. WinDive starts 
 ### Hands-free
 
 1. Click **Hands-free**.
-2. Say **"WinDive"**, then your request, for example: *"WinDive, open Notepad and write a shopping list for a pasta dinner."*
-3. Keep talking normally. Pauses are fine.
-4. Say **"Stop"** to stop a task, or **"thanks"** when you're done. After 30 seconds of quiet, say "WinDive" again to wake it.
+2. Just say what you want, for example: *"Open Notepad and write a shopping list for a pasta dinner."* There's no wake word to say first.
+3. Keep talking normally. Pauses are fine, and you can give the next task when one is done.
+4. Say **"Stop"** to stop a task.
 5. Click **Stop** (or press **Esc** twice) to turn listening off.
+
+Hands-free hears everything said near your microphone while it's on, so turn it off when you're talking to someone else, or on a call. WinDive doesn't hear its own spoken replies.
 
 ### Good requests to try
 
@@ -215,8 +173,10 @@ Instead of WinDive's own brain, a Claude Code session can see and control your d
 1. Register WinDive with Claude Code once, in PowerShell:
 
    ```powershell
-   claude mcp add windive -- C:\windive\.venv\Scripts\python.exe -I -B -m windive.cli mcp
+   claude mcp add windive -- "C:\Program Files\WinDive\brain\python\python.exe" -I -B -m windive.cli mcp
    ```
+
+   If you built WinDive from source, use `C:\windive\.venv\Scripts\python.exe` instead.
 
 2. In WinDive, pick a **Mode** (for example Drive) and click **Let an agent drive**.
 3. In Claude Code, ask it to use WinDive, for example: *"Use WinDive to open Notepad and type a haiku."* It uses the tools `windive_observe`, `windive_act`, `windive_decide` and `windive_stop`, and every action still goes through WinDive's safety check.
@@ -225,11 +185,10 @@ Instead of WinDive's own brain, a Claude Code session can see and control your d
 
 | Problem | What to do |
 |---|---|
-| **"WinDive cannot find its brain"** | Run the `setx WINDIVE_PYTHON …` command from step 2 again, then fully quit WinDive (right-click the tray icon, **Quit WinDive**) and start it again. |
-| **The build fails with a linker or `link.exe` error** | Visual Studio Build Tools are missing the C++ part. Run their installer again and tick **"Desktop development with C++"**. Keep WinDive in a short folder such as `C:\windive`. |
-| **`py` or `cargo` is "not recognized"** | Restart your PC after installing Python and Rust. For Python, reinstall and tick **"Add python.exe to PATH"**. |
+| **"WinDive cannot find its brain"** | Reinstall WinDive with the installer. If you built it from source, see [For developers](#13-for-developers). |
 | **Ctrl + Shift + Space does nothing** | Another app uses that shortcut. Open WinDive from its tray icon instead. |
-| **It doesn't react when I say "WinDive"** | Make sure **Hands-free** is on and a speech model is downloaded in Settings (Gemini Live doesn't need one). Say "WinDive" clearly at the start of the sentence. Check the microphone in Windows Settings > System > Sound. |
+| **Hands-free doesn't react when I talk** | Make sure **Hands-free** is on and a speech model is downloaded in Settings (Gemini Live doesn't need one). Check the microphone in Windows Settings > System > Sound. |
+| **"Windows protected your PC" when installing** | Click **More info**, then **Run anyway**. The installer isn't code-signed yet. |
 | **It hears me wrong** | Use **Parakeet** in Settings, speak a bit slower, and keep background noise down. |
 | **"Choose a real model in Settings"** | Pick a provider and paste its key in Settings, or pick **Claude Code** as the brain. |
 | **Claude Code doesn't respond** | Open PowerShell, run `claude`, and check that you're signed in. |
@@ -239,20 +198,13 @@ Instead of WinDive's own brain, a Claude Code session can see and control your d
 
 ## 11. Update or uninstall
 
-**Update to the latest version.** Quit WinDive (right-click the tray icon, **Quit WinDive**), then in PowerShell:
+**Update to the latest version.** Download the newest installer from the [Releases page](https://github.com/rohitmarmit/windive/releases/latest) and run it. It replaces the old version and keeps your settings and keys.
 
-```powershell
-cd C:\windive
-git pull
-.venv\Scripts\python.exe -m pip install -e ".[voice,local-stt]"
-cargo build --release --locked --manifest-path clients\Cargo.toml -p windive-windows --bins
-```
-
-**Uninstall.** Quit WinDive, then:
-1. Delete the `C:\windive` folder.
-2. Delete the `.windive` folder in your user folder (`C:\Users\<you>\.windive`). It holds your settings and the speech model.
-3. Optionally, remove saved keys: open **Credential Manager** from the Start menu, choose **Windows Credentials**, and remove the entries that start with **WinDive/**.
-4. Remove any shortcuts you made.
+**Uninstall.**
+1. Quit WinDive (right-click the tray icon, **Quit WinDive**).
+2. Open **Settings > Apps > Installed apps**, find **WinDive**, and choose **Uninstall**.
+3. Optionally, delete the `.windive` folder in your user folder (`C:\Users\<you>\.windive`). It holds your settings and the speech model.
+4. Optionally, remove saved keys: open **Credential Manager** from the Start menu, choose **Windows Credentials**, and remove the entries that start with **WinDive/**.
 
 ## 12. Privacy
 
@@ -278,6 +230,22 @@ cargo build --release --locked --manifest-path clients\Cargo.toml -p windive-win
 - `src/windive`: the brain: planners, speech, Gemini Live, the safety gate and the MCP server.
 - `protocol/windive-protocol.v1.json`: the wire protocol between the app and the brain.
 
+**Build from source**
+
+You need [Git](https://git-scm.com/download/win), Python 3.12 or 3.13 ([python.org](https://www.python.org/downloads/windows/), with "Add python.exe to PATH"), [Visual Studio Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/) with **Desktop development with C++**, and [Rust](https://rustup.rs). Clone into a short path such as `C:\windive`: long paths break the MSVC linker.
+
+```powershell
+git clone https://github.com/rohitmarmit/windive C:\windive
+cd C:\windive
+py -3.12 -m venv .venv
+.venv\Scripts\python.exe -m pip install -e ".[voice,local-stt]"
+cargo build --release --locked --manifest-path clients\Cargo.toml -p windive-windows --bins
+setx WINDIVE_PYTHON "C:\windive\.venv\Scripts\python.exe"
+.\clients\target\release\windive-tray.exe
+```
+
+`WINDIVE_PYTHON` tells the app where its brain is. The installed app uses the Python bundled next to it instead.
+
 **Run the tests**
 
 ```powershell
@@ -287,7 +255,7 @@ $env:WINDIVE_PYTHON = "$PWD\.venv\Scripts\python.exe"
 cargo test --locked --manifest-path clients\Cargo.toml --workspace
 ```
 
-**Build an installer:** `clients\windows\packaging\build-msi.ps1` builds an MSI. It isn't code-signed yet, so Windows SmartScreen warns on first run.
+**Build the installer:** `clients\windows\packaging\build-msi.ps1 -HostPython <path to Python 3.13>` builds `clients\windows\packaging\out\WinDive-<version>-x64.msi`. On GitHub, pushing a tag such as `v0.3.0` builds it in CI and drafts a release with it.
 
 Contributions are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md). To report a security problem, see [SECURITY.md](SECURITY.md).
 
