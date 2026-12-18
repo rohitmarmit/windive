@@ -12,7 +12,7 @@ WinDive is an open-source voice and screen agent for Windows. Say what you want 
 
 It works with the model you choose: Claude Code on your own Claude plan, Gemini Live, OpenAI, Anthropic, Google Gemini, OpenRouter, or a model on your own PC through Ollama or LM Studio.
 
-> WinDive started as the Windows port of [Freefall](https://github.com/walidboulanouar/freefall), an MIT-licensed voice agent for macOS, and is now its own project. See [Credits](#credits).
+> **WinDive is a Windows version built from the [Freefall](https://github.com/walidboulanouar/freefall) project**, an open-source (MIT) voice and screen agent for macOS. Full credit to Freefall and its contributors. See [Credits](#credits).
 
 ## What it can do
 
@@ -91,7 +91,7 @@ Screenshots and what you say go only to the model you pick. With Parakeet or Whi
 
 ## Credits
 
-WinDive is built on [Freefall](https://github.com/walidboulanouar/freefall) by its contributors, released under the MIT license. The brain, the protocol and the safety gate come from Freefall. WinDive adds the Windows app and its Windows-only features: hands-free voice, Claude Code and Gemini Live as brains, on-screen drawing, and Parakeet speech recognition. The original copyright notice is kept in [LICENSE](LICENSE).
+WinDive is a Windows version built from the [Freefall](https://github.com/walidboulanouar/freefall) project (https://github.com/walidboulanouar/freefall). Freefall is made by its contributors and released under the MIT license. The brain, the protocol and the safety gate come from Freefall. WinDive adds the Windows app and its Windows-only features: hands-free voice, Claude Code and Gemini Live as brains, on-screen drawing, and Parakeet speech recognition. The original copyright notice is kept in [LICENSE](LICENSE).
 
 ## License
 
