@@ -104,7 +104,13 @@ jobs:
       - name: SBOM (SPDX, from the dependency graph)
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh api "repos/$GITHUB_REPOSITORY/dependency-graph/sbom" --jq .sbom > dist/windive-sbom.spdx.json
+        # A new repository has no dependency graph until GitHub builds one: the
+        # release then goes out without an SBOM, and says so.
+        run: |
+          if ! gh api "repos/$GITHUB_REPOSITORY/dependency-graph/sbom" --jq .sbom > dist/windive-sbom.spdx.json; then
+            rm -f dist/windive-sbom.spdx.json
+            echo "::notice::no dependency graph for this repository yet: no SBOM in this release"
+          fi
       - name: SHA256SUMS
         working-directory: dist
         run: |
