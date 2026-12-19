@@ -58,6 +58,12 @@ ACT_QUIET_S = 0.5
 # continues it (a pause mid-thought): the task restarts with both.
 JOIN_S = 6.0
 ACT_SETTLE_MAX_S = 2.0
+# observe(wait_change_s=...): the longest an agent may wait for the screen to
+# change (an opponent's move, a download finishing), and how quiet the watched
+# area must then be before the frame is returned, at most OBSERVE_SETTLE_MAX_S.
+OBSERVE_WAIT_MAX_S = 20.0
+OBSERVE_QUIET_S = 0.25
+OBSERVE_SETTLE_MAX_S = 1.5
 MODES = {"dry-run", "background", "drive", "guide"}
 GUIDE_HISTORY = 6  # earlier question/answer pairs a Guide follow-up sees
 # Planners with a local process to start before the first request (Codex's
@@ -1282,6 +1288,60 @@ class Session:
         )
         await self.ring.wait_quiet(self.clock.now, ACT_QUIET_S, ACT_SETTLE_MAX_S)
 
+    async def wait_screen_change(self, wait, region=None, *, after_seq=None) -> bool:
+        """For an agent's observe: wait up to `wait` seconds (at most
+        OBSERVE_WAIT_MAX_S) for the screen to change, then briefly for it to
+        go quiet, so the agent sees an opponent's move or a page that loaded
+        as soon as it happens instead of guessing a fixed wait. `region`
+        [x0, y0, x1, y1] in screenshot pixels: only changes that touch it
+        count (a chess clock ticking beside the board does not). Frames newer
+        than `after_seq` count (default: the newest now), so a change that
+        lands while the call starts is not missed. True when it changed,
+        False when the time ran out first."""
+        if not isinstance(wait, (int, float)) or isinstance(wait, bool) or not 0 < wait <= 3600:
+            raise ValueError("wait_change_s must be a number of seconds above 0")
+        if region is not None:
+            if not (
+                isinstance(region, (list, tuple))
+                and len(region) == 4
+                and all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in region)
+                and region[0] < region[2]
+                and region[1] < region[3]
+            ):
+                raise ValueError("region must be [x0, y0, x1, y1] with x0 < x1 and y0 < y1")
+            x0, y0, x1, y1 = region
+
+        def touches(f, after):
+            if not f.changed or f.seq <= after:
+                return False
+            if region is None:
+                return True
+            if "client_ts" in f.meta and not f.meta.get("meta_received"):
+                return False  # its metadata (where it changed) comes after the pixels: the ring wakes us then
+            rect = f.meta.get("changed_rect")
+            if rect == []:
+                return False  # the same picture (a heartbeat)
+            if not (isinstance(rect, list) and len(rect) == 4):
+                return True  # the client did not say where: count it
+            x, y, w, h = rect
+            return x < x1 and x + w > x0 and y < y1 and y + h > y0
+
+        start = self.ring.seq if after_seq is None else after_seq
+        hit = await self.ring.wait_for(lambda f: touches(f, start), min(float(wait), OBSERVE_WAIT_MAX_S))
+        if hit is None:
+            return False
+        # The move animates, the page keeps painting: wait until the watched
+        # area has been still for OBSERVE_QUIET_S, bounded.
+        loop = asyncio.get_running_loop()
+        end = loop.time() + OBSERVE_SETTLE_MAX_S
+        last = hit.seq
+        while (left := end - loop.time()) > 0:
+            more = await self.ring.wait_for(lambda f, last=last: touches(f, last), min(OBSERVE_QUIET_S, left))
+            if more is None:
+                break
+            last = more.seq
+        return True
+
     async def fresh(self, *, allow_held=False):
         while True:
             if self.frames_held is not None:
@@ -1826,15 +1886,23 @@ class Session:
             case "observe":
                 if not await self.ring.wait_first():
                     raise ValueError("no screen frame")
+                seen = self.ring.newest().seq  # what the screen showed when the agent asked
                 await self.fresh()
+                wait = args.get("wait_change_s") or 0
+                changed = None
+                if wait:
+                    changed = await self.wait_screen_change(wait, args.get("region"), after_seq=seen)
                 f = self.ring.newest()
-                return dict(
+                out = dict(
                     jpeg=f.b64(),
                     seq=f.seq,
                     label=self.status,
                     mode=self.mode,
                     tasks=await self.call("tasks"),
                 )
+                if changed is not None:
+                    out["changed"] = changed
+                return out
             case "tasks":
                 return [self.describe_mcp(t) for t in self.tasks.list()]
             case "task_status":

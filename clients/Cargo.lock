@@ -367,7 +367,7 @@ checksum = "a2c754d6c33795a1c324727428e5a7dedb5b06195f9890bdbcba760d3e246563"
 
 [[package]]
 name = "windive-client-core"
-version = "0.3.0"
+version = "0.3.1"
 dependencies = [
  "getrandom",
  "serde",
@@ -378,7 +378,7 @@ dependencies = [
 
 [[package]]
 name = "windive-gate"
-version = "0.3.0"
+version = "0.3.1"
 dependencies = [
  "fancy-regex",
  "regex",
@@ -390,7 +390,7 @@ dependencies = [
 
 [[package]]
 name = "windive-lines"
-version = "0.3.0"
+version = "0.3.1"
 dependencies = [
  "serde_json",
  "windive-pycompat",
@@ -398,7 +398,7 @@ dependencies = [
 
 [[package]]
 name = "windive-protocol"
-version = "0.3.0"
+version = "0.3.1"
 dependencies = [
  "serde",
  "serde_json",
@@ -406,14 +406,14 @@ dependencies = [
 
 [[package]]
 name = "windive-pycompat"
-version = "0.3.0"
+version = "0.3.1"
 dependencies = [
  "fancy-regex",
 ]
 
 [[package]]
 name = "windive-windows"
-version = "0.3.0"
+version = "0.3.1"
 dependencies = [
  "serde",
  "serde_json",

@@ -234,9 +234,8 @@ pub type HandOff = Box<dyn FnMut(&str, bool)>;
 pub type Agent = Box<dyn FnMut() -> bool>;
 
 /// Shown once hands-free listening is on.
-pub const HANDS_FREE_READY: &str = "Hands-free: listening. Start with \"WinDive\", then just keep talking: no need to \
-     say it again while you talk with it. \"Stop\" stops a task; \"thanks\" or \"that's all\" ends the \
-     conversation. Stop or Esc twice ends listening.";
+pub const HANDS_FREE_READY: &str =
+    "Hands-free: listening. Just say what to do; \"Stop\" stops a task. Stop or Esc twice ends listening.";
 
 /// Shown once live mode is on: `{}` is the live model.
 pub fn live_ready(model: &str) -> String {

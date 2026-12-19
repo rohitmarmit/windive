@@ -34,7 +34,11 @@ the screen (a JPEG; coordinates are its pixels), windive_act runs command lines 
 `wait 400`, `type \"Excel\"`, `press enter`. In a browser, ctrl+l focuses the address bar. Be fast: observe once, \
 then put several lines in one act when the outcome is predictable, and observe again only to check or decide. \
 windive_act returns once the screen has settled, so never end an act with a wait, and keep waits inside an act \
-short (300-600). After an act whose outcome you can predict, answer at once without observing. WinDive's \
+short (300-600). After an act whose outcome you can predict, answer at once without observing. To wait for \
+something to happen (an opponent's move, a page or download finishing), never act just to wait: call \
+windive_observe with wait_change_s (up to 20) and, when only one area matters, region [x0, y0, x1, y1] around \
+it (a chess board, not its clock); it returns the moment that area changes. In a timed game every second counts: \
+make your move, then observe with wait_change_s and the board as region, and keep thinking short. WinDive's \
 safety gate may ask the user \
 before risky steps; a denied line means stop and say so. When done, answer in one short spoken sentence (it is \
 read aloud: no markdown, no lists). If the request is unclear, ask one short question.";

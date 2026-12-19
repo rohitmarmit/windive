@@ -110,10 +110,35 @@ pub enum Vk {
     NeedsLayout(char),
 }
 
+/// Punctuation keys by name, as models often write them (`ctrl+minus` to zoom
+/// out). "plus" is the = key: ctrl+plus zooms in without needing shift.
+const PUNCTUATION: &[(&str, char)] = &[
+    ("minus", '-'),
+    ("hyphen", '-'),
+    ("plus", '='),
+    ("equal", '='),
+    ("equals", '='),
+    ("comma", ','),
+    ("period", '.'),
+    ("dot", '.'),
+    ("slash", '/'),
+    ("backslash", '\\'),
+    ("semicolon", ';'),
+    ("quote", '\''),
+    ("apostrophe", '\''),
+    ("grave", '`'),
+    ("backtick", '`'),
+    ("leftbracket", '['),
+    ("rightbracket", ']'),
+];
+
 pub fn virtual_key(key: &str) -> Result<Vk, String> {
     let k = key.to_ascii_lowercase();
     if let Some((_, vk)) = NAMED.iter().find(|(n, _)| *n == k) {
         return Ok(Vk::Code(*vk));
+    }
+    if let Some((_, c)) = PUNCTUATION.iter().find(|(n, _)| *n == k) {
+        return Ok(Vk::NeedsLayout(*c));
     }
     if let Some(n) = k.strip_prefix('f').and_then(|n| n.parse::<u16>().ok())
         && (1..=12).contains(&n)
@@ -645,6 +670,10 @@ mod tests {
         assert_eq!(virtual_key("7").unwrap(), Vk::Code(0x37));
         assert_eq!(virtual_key("F12").unwrap(), Vk::Code(0x7B));
         assert_eq!(virtual_key(";").unwrap(), Vk::NeedsLayout(';'));
+        // Punctuation by name, as models write it: ctrl+minus, ctrl+plus.
+        assert_eq!(virtual_key("minus").unwrap(), Vk::NeedsLayout('-'));
+        assert_eq!(virtual_key("Plus").unwrap(), Vk::NeedsLayout('='));
+        assert_eq!(virtual_key("backslash").unwrap(), Vk::NeedsLayout('\\'));
         assert!(virtual_key("f13").is_err());
         assert!(virtual_key("hyper").is_err());
         assert!(is_extended("left") && !is_extended("a"));

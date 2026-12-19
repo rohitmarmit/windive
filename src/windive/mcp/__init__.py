@@ -133,9 +133,21 @@ def build(bridge=None, host="127.0.0.1", port=8766, *, http=False):
     )
 
     @m.tool()
-    async def windive_observe():
-        """Return the latest JPEG, frame sequence, mode, label and task states."""
-        data = await bridge.call("observe")
+    async def windive_observe(wait_change_s: float | None = None, region: list[int] | None = None):
+        """Return the latest JPEG, frame sequence, mode, label and task states.
+
+        wait_change_s: first wait up to this many seconds (at most 20) for the screen to change,
+        then return as soon as it does: use it instead of a fixed `wait` when waiting for
+        something to happen (an opponent's move, a page or download finishing). `changed`
+        in the result says whether it changed before the time ran out.
+        region: [x0, y0, x1, y1] in screenshot pixels; only changes touching it count, so a
+        ticking clock or a blinking cursor elsewhere does not end the wait."""
+        args = {}
+        if wait_change_s:
+            args["wait_change_s"] = wait_change_s
+        if region is not None:
+            args["region"] = region
+        data = await bridge.call("observe", **args)
         jpeg = data.pop("jpeg")
         return [
             TextContent(type="text", text=json.dumps(data)),
